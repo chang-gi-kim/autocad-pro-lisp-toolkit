@@ -1,22 +1,35 @@
 ;; ============================================================================
-;; Free AutoCAD Broken Font Fixer Lite (FFLITE) v1.2 (Universal Pure AutoLISP)
-;; Works in AutoCAD (all versions), AutoCAD LT 2024+, Core Console & ZWCAD/BricsCAD
+;; FFLITE - AutoCAD Broken Font Pinpoint Fixer (Free Lite Edition)
+;; Author : Chang-gi Kim (GCC Automation)
 ;; Open-source sample from AutoCAD Pro LISP Toolkit (24 Commands)
 ;; Global (EN): https://1057036401665.gumroad.com/l/sblstd
 ;; Korea  (KR): https://kmong.com/gig/900171
 ;; ============================================================================
 
-(defun c:FFLITE (/ tbl styName ent ed flags fFile fUpper isProtected targetFont cnt skipped)
+(defun FFLITE:IsProtectedToken (tok / up)
+  (setq up (strcase (if tok tok "")))
+  (or (wcmatch up "*LTYPESHP*")
+      (wcmatch up "*AMGDT*")
+      (wcmatch up "*AIGDT*")
+      (wcmatch up "*GDT*")
+      (wcmatch up "*SYM*")
+      (wcmatch up "*GENISO*")
+      (wcmatch up "*ISOCP*")
+      (wcmatch up "*WINGDING*")
+      (wcmatch up "*WEBDING*"))
+)
+
+(defun c:FFLITE (/ tbl styName ent ed flags fFile bFile fUpper bUpper isProtected targetFont targetBig cnt skipped fixed)
   (setq cnt 0
         skipped 0
-        ;; Pick Malgun Gothic TTF if available on Windows, else Arial TTF, else romans.shx
+        ;; Pick fallback primary font (romans.shx preferred for SHX compatibility)
         targetFont (cond
+                     ((findfile "romans.shx") "romans.shx")
                      ((findfile "malgun.ttf") "malgun.ttf")
-                     ((findfile "C:/Windows/Fonts/malgun.ttf") "malgun.ttf")
                      ((findfile "arial.ttf") "arial.ttf")
-                     ((findfile "C:/Windows/Fonts/arial.ttf") "arial.ttf")
                      (T "romans.shx")
                    )
+        targetBig  (if (findfile "whgtxt.shx") "whgtxt.shx" "")
   )
   (command "_.UNDO" "_BEGIN")
   (setq tbl (tblnext "STYLE" T))
@@ -24,15 +37,18 @@
     (setq styName (cdr (assoc 2 tbl))
           flags   (cdr (assoc 70 tbl))
           fFile   (cdr (assoc 3 tbl))
+          bFile   (cdr (assoc 4 tbl))
           fUpper  (strcase (if fFile fFile ""))
+          bUpper  (strcase (if bFile bFile ""))
+          fixed   nil
           isProtected (or (not styName)
                           (= styName "")
                           (wcmatch styName "*|*")
                           (= (logand (if flags flags 0) 1) 1) ;; Shape file
-                          (wcmatch fUpper "*LTYPESHP*")
-                          (wcmatch fUpper "*AMGDT*")
-                          (wcmatch fUpper "*GDT*")
-                          (wcmatch fUpper "*SYMB*"))
+                          (wcmatch fUpper "*.TTF")
+                          (wcmatch fUpper "*.TTC")
+                          (FFLITE:IsProtectedToken fUpper)
+                          (FFLITE:IsProtectedToken styName))
     )
     (if isProtected
       (setq skipped (1+ skipped))
@@ -41,12 +57,23 @@
         (if ent
           (progn
             (setq ed (entget ent))
-            ;; Update DXF 3 (primary font) and clear DXF 4 (bigfont) to prevent SHX/TTF conflict
-            (setq ed (subst (cons 3 targetFont) (assoc 3 ed) ed))
-            (if (assoc 4 ed)
-              (setq ed (subst (cons 4 "") (assoc 4 ed) ed))
+            ;; Pinpoint fix: only replace primary SHX if missing on this PC
+            (if (or (= fUpper "") (and (wcmatch fUpper "*.SHX") (null (findfile fFile))))
+              (progn
+                (setq ed (subst (cons 3 targetFont) (assoc 3 ed) ed))
+                (setq fixed T)
+              )
             )
-            (if (entmod ed)
+            ;; Pinpoint fix: only replace BigFont if missing on this PC
+            (if (and (/= bUpper "") (null (findfile bFile)))
+              (progn
+                (if (assoc 4 ed)
+                  (setq ed (subst (cons 4 targetBig) (assoc 4 ed) ed))
+                )
+                (setq fixed T)
+              )
+            )
+            (if (and fixed (entmod ed))
               (setq cnt (1+ cnt))
             )
           )
@@ -57,14 +84,14 @@
   )
   (command "_.REGENALL")
   (command "_.UNDO" "_END")
-  (princ (strcat "\n[FFLITE] Fixed " (itoa cnt) " text style(s) -> " targetFont
-                 " (protected " (itoa skipped) " symbol/shape style(s)) & regenerated."))
+  (princ (strcat "\n[FFLITE] Pinpoint-fixed " (itoa cnt) " missing font style(s) -> " targetFont
+                 " (kept healthy fonts & protected " (itoa skipped) " symbol/TTF/shape style(s))."))
   (princ "\n[FFLITE] Tip: Press Ctrl+Z anytime to undo all changes in one step.")
-  (princ "\n[PRO TOOLKIT] Want 24 pro commands (MPDF Batch PDF, EXT/IXT Excel Sync, PPU Deep Purge, LDEL)?")
+  (princ "\n[PRO TOOLKIT] Want 24 pro commands (MTEXT FontFix, MPDF Batch PDF, EXT/IXT Excel Sync, PPU Deep Purge)?")
   (princ "\n  -> Global: https://1057036401665.gumroad.com/l/sblstd")
   (princ "\n  -> Korea : https://kmong.com/gig/900171")
   (princ)
 )
 
-(princ "\n[FFLITE v1.2] Loaded. Type FFLITE to fix broken/missing fonts safely in one click.\n")
+(princ "\n[FFLITE] Broken Font Pinpoint Fixer loaded. Type FFLITE to run.")
 (princ)
