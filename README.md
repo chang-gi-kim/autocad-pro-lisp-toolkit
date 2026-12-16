@@ -41,7 +41,7 @@ Try `free/FFLITE_BrokenFontFixer.lsp` right now for **$0**:
 
 ## 🚀 Download the Full Pro Toolkit (Instant Delivery)
 - 🌍 **Global (USD — Instant ZIP Download + English Excel Guide):**  
-  👉 **https://1057036401665.gumroad.com/l/sblstd**  
+  👉 **https://1057036401665.gumroad.com/l/sblstd** *(Use code `LAUNCH20` for 20% OFF — First 10 buyers)*  
   *(Starter 12 cmds: `$19` · Pro 18 cmds: `$39` · Master 24 cmds: `$59`)*
 - 🇰🇷 **한국 구매 (크몽 — 한글 가이드 + 1:1 설치 지원 옵션):**  
   👉 **https://kmong.com/gig/900171**  
@@ -49,6 +49,21 @@ Try `free/FFLITE_BrokenFontFixer.lsp` right now for **$0**:
 
 ---
 
+## 📊 Also Available: Engineering Excel Calculator Bundle (10-in-1)
+Need instant mechanical & process engineering calculations without building spreadsheets from scratch?
+- **10 Unlocked Excel Sheets** (Pipe Sizing, Pump/Motor Power, Tolerance Stack-up, Bolt Torque, Thermal Expansion, Unit Converter & more — Zero Macros, 100% Formula-Verified)
+- 👉 **Get it on Gumroad ($19 Instant Download):** **https://1057036401665.gumroad.com/l/ojkdmq**
+
+---
+
 ## 💻 Compatibility
 - **Supported:** AutoCAD Full Version **2018 – 2026** (Windows)
 - **Installation:** Zero external installers. Just `APPLOAD` one single compiled `.fas` file and run.
+
+---
+
+## 🎁 Free Downloads ($0+) & All-in-One Bundle (Save 38%)
+
+- **FREE ($0+) 1-Page Pipe Schedule & Fluid Velocity Cheat Sheet (A4 PDF):** [Download Free on Gumroad](https://1057036401665.gumroad.com/l/qynjch)
+- **FREE ($0+) Pipe Sizing & Velocity Calculator (Excel Lite, Zero-Macro):** [Download Free on Gumroad](https://1057036401665.gumroad.com/l/vhqvg)
+- **🔥 Complete Mechanical & Piping Engineer Master Bundle (3-in-1 — $29, Save 38%):** [Get AutoCAD LISP + 10-in-1 Excel + 5-in-1 PDF](https://1057036401665.gumroad.com/l/tdtmj)
